@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Scraper - Web Interface</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .main-container {
+            margin-top: 30px;
+        }
+        .scraper-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,.07);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+        }
+        .article-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        .article-card:hover {
+            box-shadow: 0 6px 12px rgba(0,0,0,.1);
+            transform: translateY(-2px);
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .category-Research { background: #e3f2fd; color: #1976d2; }
+        .category-Models { background: #f3e5f5; color: #7b1fa2; }
+        .category-Policy { background: #fff3e0; color: #f57c00; }
+        .category-Industry { background: #e8f5e9; color: #388e3c; }
+        
+        .export-buttons {
+            margin-top: 20px;
+            display: none;
+        }
+        .results-container {
+            display: none;
+        }
+        
+        /* Copy button styles */
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+        
+        /* Code display styles */
+        .code-display {
+            position: relative;
+            background: #2d2d2d;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .code-display pre {
+            margin: 0;
+            padding: 20px;
+        }
+        
+        /* Tabs */
+        .output-tabs {
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 20px;
+        }
+        .output-tabs .nav-link {
+            color: #6c757d;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 10px 20px;
+            margin-bottom: -2px;
+        }
+        .output-tabs .nav-link.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: transparent;
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Status messages */
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-robot me-2"></i>AI News Scraper
+            </span>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Scraper Controls -->
+        <div class="scraper-card">
+            <h2 class="mb-4"><i class="fas fa-cogs me-2"></i>Scraper Controls</h2>
+            
+            <form id="scraperForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="targetDate" class="form-label">Target Date</label>
+                            <input type="date" class="form-control" id="targetDate" 
+                                   value="" max="">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="daysBack" class="form-label">Days to Look Back</label>
+                            <select class="form-select" id="daysBack">
+                                <option value="0">Today only</option>
+                                <option value="1">1 day</option>
+                                <option value="3" selected>3 days</option>
+                                <option value="7">7 days</option>
+                                <option value="14">14 days</option>
+                                <option value="30">30 days</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Start Scraping
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="mockDataBtn">
+                        <i class="fas fa-database me-2"></i>Load Mock Data
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Progress Container -->
+            <div class="progress-container" id="progressContainer">
+                <hr class="my-4">
+                <div class="d-flex align-items-center">
+                    <div class="loading-spinner me-3"></div>
+                    <div>
+                        <strong>Scraping in progress...</strong>
+                        <div class="text-muted" id="progressMessage">Initializing...</div>
+                    </div>
+                </div>
+                <div class="progress mt-3" style="height: 25px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         id="progressBar" role="progressbar" style="width: 0%">0%</div>
+                </div>
+            </div>
+            
+            <!-- Status Messages -->
+            <div id="statusContainer"></div>
+        </div>
+
+        <!-- Results Container -->
+        <div class="results-container" id="resultsContainer">
+            <!-- Statistics -->
+            <div class="scraper-card">
+                <h3><i class="fas fa-chart-bar me-2"></i>Statistics</h3>
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-primary" id="totalCount">0</h4>
+                            <p class="text-muted">Total Articles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-success" id="dateRange">-</h4>
+                            <p class="text-muted">Date Range</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-info" id="categoryCount">0</h4>
+                            <p class="text-muted">Categories</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-warning" id="authorCount">0</h4>
+                            <p class="text-muted">Authors</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Format Tabs -->
+            <div class="scraper-card">
+                <h3><i class="fas fa-eye me-2"></i>Results</h3>
+                
+                <ul class="nav nav-tabs output-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#cardsView">
+                            <i class="fas fa-th-large me-1"></i>Cards View
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#jsonView">
+                            <i class="fas fa-code me-1"></i>JSON
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#xmlView">
+                            <i class="fas fa-file-code me-1"></i>XML
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="tab-content">
+                    <!-- Cards View -->
+                    <div class="tab-pane fade show active" id="cardsView">
+                        <div class="export-buttons mb-3">
+                            <button class="btn btn-sm btn-outline-primary" onclick="exportData('json')">
+                                <i class="fas fa-download me-1"></i>Export JSON
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" onclick="exportData('csv')">
+                                <i class="fas fa-file-csv me-1"></i>Export CSV
+                            </button>
+                            <button class="btn btn-sm btn-outline-info" onclick="exportData('xml')">
+                                <i class="fas fa-file-code me-1"></i>Export XML
+                            </button>
+                        </div>
+                        <div id="articlesContainer"></div>
+                    </div>
+                    
+                    <!-- JSON View -->
+                    <div class="tab-pane fade" id="jsonView">
+                        <div class="code-display">
+                            <button class="btn btn-sm btn-light copy-btn" onclick="copyToClipboard('jsonContent')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <pre><code class="language-json" id="jsonContent"></code></pre>
+                        </div>
+                    </div>
+                    
+                    <!-- XML View -->
+                    <div class="tab-pane fade" id="xmlView">
+                        <div class="code-display">
+                            <button class="btn btn-sm btn-light copy-btn" onclick="copyToClipboard('xmlContent')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <pre><code class="language-xml" id="xmlContent"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-xml-doc.min.js"></script>
+    
+    <script>
+        // Set today's date as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('targetDate').value = today;
+            document.getElementById('targetDate').max = today;
+        });
+
+        let currentTaskId = null;
+        let currentResults = null;
+
+        // Form submission
+        document.getElementById('scraperForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const targetDate = document.getElementById('targetDate').value;
+            const daysBack = document.getElementById('daysBack').value;
+            
+            // Show progress
+            showProgress();
+            clearStatus();
+            hideResults();
+            
+            try {
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        date: targetDate,
+                        days_back: parseInt(daysBack)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentTaskId = data.task_id;
+                    trackProgress(currentTaskId);
+                } else {
+                    showError(data.error || 'Failed to start scraping');
+                    hideProgress();
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+                hideProgress();
+            }
+        });
+
+        // Mock data button
+        document.getElementById('mockDataBtn').addEventListener('click', async () => {
+            showProgress();
+            clearStatus();
+            
+            try {
+                const response = await fetch('/api/mock-scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    hideProgress();
+                    showSuccess('Mock data loaded successfully!');
+                    displayResults(data.results);
+                } else {
+                    showError(data.error || 'Failed to load mock data');
+                    hideProgress();
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+                hideProgress();
+            }
+        });
+
+        // Track progress with SSE
+        function trackProgress(taskId) {
+            const eventSource = new EventSource(`/api/progress/${taskId}`);
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                updateProgress(data.progress || 0, data.message || 'Processing...');
+                
+                if (data.status === 'completed') {
+                    eventSource.close();
+                    hideProgress();
+                    showSuccess('Scraping completed successfully!');
+                    displayResults(data.results);
+                } else if (data.status === 'error') {
+                    eventSource.close();
+                    hideProgress();
+                    showError(data.message || 'Scraping failed');
+                }
+            };
+            
+            eventSource.onerror = () => {
+                eventSource.close();
+                hideProgress();
+                showError('Lost connection to server');
+            };
+        }
+
+        // Display results
+        function displayResults(results) {
+            currentResults = results;
+            const articles = results.articles || [];
+            
+            // Update statistics
+            document.getElementById('totalCount').textContent = articles.length;
+            
+            // Calculate date range
+            if (articles.length > 0) {
+                const dates = articles.map(a => a.date).filter(d => d).sort();
+                const dateRange = dates.length > 0 ? 
+                    `${formatDate(dates[0])} - ${formatDate(dates[dates.length - 1])}` : '-';
+                document.getElementById('dateRange').textContent = dateRange;
+            }
+            
+            // Count categories
+            const categories = new Set(articles.map(a => a.category).filter(c => c));
+            document.getElementById('categoryCount').textContent = categories.size;
+            
+            // Count authors
+            const authors = new Set(articles.map(a => a.author).filter(a => a));
+            document.getElementById('authorCount').textContent = authors.size;
+            
+            // Display articles
+            displayArticleCards(articles);
+            displayJSON(articles);
+            displayXML(articles);
+            
+            // Show results container
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.querySelector('.export-buttons').style.display = 'block';
+        }
+
+        // Display article cards
+        function displayArticleCards(articles) {
+            const container = document.getElementById('articlesContainer');
+            container.innerHTML = '';
+            
+            if (articles.length === 0) {
+                container.innerHTML = '<p class="text-muted">No articles found.</p>';
+                return;
+            }
+            
+            articles.forEach(article => {
+                const card = document.createElement('div');
+                card.className = 'article-card';
+                card.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-9">
+                            <h5>${escapeHtml(article.title || 'Untitled')}</h5>
+                            <p class="text-muted mb-2">
+                                <span class="category-badge category-${article.category || 'Other'}">
+                                    ${article.category || 'Uncategorized'}
+                                </span>
+                                <span class="mx-2">|</span>
+                                <i class="far fa-calendar me-1"></i>${article.date_str || 'No date'}
+                                ${article.author ? `<span class="mx-2">|</span><i class="far fa-user me-1"></i>${escapeHtml(article.author)}` : ''}
+                            </p>
+                            <p class="mb-0">${escapeHtml(article.excerpt || 'No description available.')}</p>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="${escapeHtml(article.url || '#')}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i>Read More
+                            </a>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Display JSON
+        function displayJSON(articles) {
+            const jsonContent = JSON.stringify(articles, null, 2);
+            document.getElementById('jsonContent').textContent = jsonContent;
+            Prism.highlightElement(document.getElementById('jsonContent'));
+        }
+
+        // Display XML
+        function displayXML(articles) {
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<articles>\n';
+            
+            articles.forEach(article => {
+                xml += '  <article>\n';
+                xml += `    <title>${escapeXml(article.title || '')}</title>\n`;
+                xml += `    <url>${escapeXml(article.url || '')}</url>\n`;
+                xml += `    <category>${escapeXml(article.category || '')}</category>\n`;
+                xml += `    <date>${escapeXml(article.date || '')}</date>\n`;
+                xml += `    <dateString>${escapeXml(article.date_str || '')}</dateString>\n`;
+                xml += `    <author>${escapeXml(article.author || '')}</author>\n`;
+                xml += `    <excerpt><![CDATA[${article.excerpt || ''}]]></excerpt>\n`;
+                if (article.image_url) {
+                    xml += `    <imageUrl>${escapeXml(article.image_url)}</imageUrl>\n`;
+                }
+                xml += '  </article>\n';
+            });
+            
+            xml += '</articles>';
+            document.getElementById('xmlContent').textContent = xml;
+            Prism.highlightElement(document.getElementById('xmlContent'));
+        }
+
+        // Export data
+        async function exportData(format) {
+            if (!currentTaskId) {
+                showError('No data to export');
+                return;
+            }
+            
+            if (format === 'xml') {
+                // Create XML blob and download
+                const xmlContent = document.getElementById('xmlContent').textContent;
+                const blob = new Blob([xmlContent], { type: 'application/xml' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai_news_${new Date().toISOString().split('T')[0]}.xml`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else {
+                // Use existing export endpoint for JSON/CSV
+                window.location.href = `/api/export/${currentTaskId}/${format}`;
+            }
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success message
+                const btn = element.closest('.code-display').querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // UI Helper functions
+        function showProgress() {
+            document.getElementById('progressContainer').style.display = 'block';
+            updateProgress(0, 'Initializing...');
+        }
+
+        function hideProgress() {
+            document.getElementById('progressContainer').style.display = 'none';
+        }
+
+        function updateProgress(percent, message) {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+            document.getElementById('progressMessage').textContent = message;
+        }
+
+        function showResults() {
+            document.getElementById('resultsContainer').style.display = 'block';
+        }
+
+        function hideResults() {
+            document.getElementById('resultsContainer').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            showStatus(message, 'success');
+        }
+
+        function showError(message) {
+            showStatus(message, 'error');
+        }
+
+        function showStatus(message, type) {
+            const container = document.getElementById('statusContainer');
+            container.innerHTML = `
+                <div class="status-message status-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+        }
+
+        function clearStatus() {
+            document.getElementById('statusContainer').innerHTML = '';
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function escapeXml(text) {
+            return escapeHtml(text);
+        }
+    </script>
+</body>
+</html>

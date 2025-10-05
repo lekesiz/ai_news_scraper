@@ -1,0 +1,12 @@
+2025-09-28 08:04:23,089 - scraper_core - INFO - __init__:70 - Scraper initialized for https://www.artificialintelligence-news.com/
+2025-09-28 08:04:23,089 - scraper_core - INFO - scrape_news:331 - Starting news scrape for 2025-09-28 (looking back 0 days)
+2025-09-28 08:04:23,371 - scraper_core - INFO - scrape_news:358 - Found 6 potential article containers
+2025-09-28 08:04:23,374 - scraper_core - INFO - scrape_news:379 - Scraping completed: 1 articles found
+2025-09-28 08:04:23,375 - scraper_core - INFO - scrape_news:331 - Starting news scrape for 2025-09-28 (looking back 3 days)
+2025-09-28 08:04:23,867 - scraper_core - INFO - scrape_news:358 - Found 6 potential article containers
+2025-09-28 08:04:23,868 - scraper_core - INFO - scrape_news:379 - Scraping completed: 4 articles found
+2025-09-28 08:04:23,873 - scraper_core - INFO - save_results:489 - Saved 4 articles to offline_test_output/offline_test.json
+2025-09-28 08:04:23,873 - scraper_core - INFO - save_results:508 - Saved 4 articles to offline_test_output/offline_test.csv
+2025-09-28 08:04:23,874 - scraper_core - INFO - scrape_news:331 - Starting news scrape for 2025-09-28 (looking back 3 days)
+2025-09-28 08:04:24,214 - scraper_core - INFO - scrape_news:358 - Found 6 potential article containers
+2025-09-28 08:04:24,215 - scraper_core - INFO - scrape_news:379 - Scraping completed: 4 articles found

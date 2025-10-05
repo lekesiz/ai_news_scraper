@@ -1,0 +1,6 @@
+# Web interface requirements
+Flask==3.0.0
+flask-cors==4.0.0
+
+# Include all scraper requirements
+-r requirements.txt

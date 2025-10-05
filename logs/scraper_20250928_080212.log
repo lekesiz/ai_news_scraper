@@ -1,0 +1,7 @@
+2025-09-28 08:02:12,397 - scraper_core - INFO - __init__:70 - Scraper initialized for https://www.artificialintelligence-news.com/
+2025-09-28 08:02:12,397 - scraper_core - INFO - scrape_news:331 - Starting news scrape for 2025-09-28 (looking back 3 days)
+2025-09-28 08:02:12,397 - scraper_core - DEBUG - _random_delay:145 - Waiting 0.25 seconds...
+2025-09-28 08:02:12,648 - scraper_core - INFO - _fetch_page:168 - Fetching: https://www.artificialintelligence-news.com/
+2025-09-28 08:02:16,717 - scraper_core - INFO - _fetch_page:168 - Fetching: https://www.artificialintelligence-news.com/
+2025-09-28 08:02:20,784 - scraper_core - INFO - _fetch_page:168 - Fetching: https://www.artificialintelligence-news.com/
+2025-09-28 08:02:20,849 - scraper_core - ERROR - scrape_news:384 - Network error during scraping: Connection error while fetching https://www.artificialintelligence-news.com/
